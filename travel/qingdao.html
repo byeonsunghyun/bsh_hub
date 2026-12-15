@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f7f4">
 <title>2026 칭다오 여행 | Trip Note</title>
-<link rel="stylesheet" href="../css/travel-detail.css?v=7">
+<link rel="stylesheet" href="../css/travel-detail.css?v=8">
+<link rel="stylesheet" href="../css/travel-extras.css?v=9">
+<script src="../js/travel-extras.js?v=9" defer></script>
 </head>
-<body>
+<body data-trip-page="qingdao.html">
 <div class="wrap"><header class="top"><a class="brand" href="main.html" data-page-link aria-label="여행 목록으로 이동"><span class="brandmark" id="logo"></span> trip<span style="color:#50856f;margin-left:-7px">note.</span></a><div class="top-actions"><a class="list-link" href="main.html" data-page-link><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>여행 목록</a></div></header><main id="main"></main></div>
 <nav class="nav" aria-label="여행 메뉴"><div class="nav-inner" id="nav"></div></nav>
 <script type="application/json" id="trip-data">
@@ -74,7 +76,7 @@ function detail(label,value){return `<div><small>${esc(label)}</small><strong>${
 function empty(){return '<div class="card empty">등록된 정보가 없습니다.</div>'}
 const art=`<svg class="hero-art" viewBox="0 0 270 220" fill="none" aria-hidden="true"><circle cx="183" cy="101" r="94" fill="#296e58"/><circle cx="183" cy="101" r="72" stroke="#78aa8b" stroke-opacity=".5"/><circle cx="183" cy="101" r="49" stroke="#78aa8b" stroke-opacity=".45"/><path d="M16 184C71 173 83 71 158 70c39-1 53 30 24 53-29 23-48-7-20-35 26-26 57-39 96-50" stroke="#b4d6aa" stroke-width="1.5" stroke-dasharray="5 7" stroke-linecap="round"/><path d="m178 54 71-29-29 71-12-30-30-12z" fill="#e1ebbe"/><path d="m208 66 41-41" stroke="#80a886" stroke-width="1.5"/><circle cx="16" cy="184" r="4" fill="#e1ebbe"/><path d="M83 158h13m-6.5-6.5v13M132 31h10m-5-5v10M233 139h12m-6-6v12" stroke="#b4d6aa" stroke-linecap="round" stroke-width="1.5"/></svg>`;
 function dayPanel(d){return `<div class="card" id="day-panel"><div class="daytitle"><strong>${esc(d.title)}</strong><span>${day+1}일차</span></div><div class="timeline">${d.events.map(e=>`<div class="event"><time>${esc(e.time)}</time><div class="rail"><i class="dot"></i></div><div><strong>${esc(e.title)}</strong>${e.note?`<p>${esc(e.note)}</p>`:''}${links(e)}</div></div>`).join('')||'<div class="empty">일정 미정</div>'}</div></div>`}
-function home(){const d=trip.days[day];return `<section class="hero">${art}<div class="eyebrow">TRAVEL PLAN</div><h1>${esc(trip.title)}</h1>${trip.subtitle?`<p>${esc(trip.subtitle)}</p>`:''}<div class="hero-meta"><span class="pill">${icon('calendar')}${esc(trip.start)} ~ ${esc(trip.end)}</span><span class="pill">${duration()}</span>${trip.party?`<span class="pill">${icon('users')}${esc(trip.party)}</span>`:''}</div></section>${sample()}${section('일자별 일정',`${trip.days.length}일 일정`)}${d?`<div class="daytabs" aria-label="여행 날짜">${trip.days.map((v,i)=>`<button data-day="${i}" aria-pressed="${i===day}">${i+1}일차<small>${dateLabel(v.date)}</small></button>`).join('')}</div>${dayPanel(d)}`:empty()}${budget()}${section('여행 준비','내 기기에 자동 저장')}<div class="card" id="checks"></div>${references()}`}
+function home(){const d=trip.days[day];return `<section class="hero">${art}<div class="eyebrow">TRAVEL PLAN</div><h1>${esc(trip.title)}</h1>${trip.subtitle?`<p>${esc(trip.subtitle)}</p>`:''}<div class="hero-meta"><span class="pill">${icon('calendar')}${esc(trip.start)} ~ ${esc(trip.end)}</span><span class="pill">${duration()}</span>${trip.party?`<span class="pill">${icon('users')}${esc(trip.party)}</span>`:''}</div></section>${sample()}<section id="tn-local" aria-label="현지 여행 정보"></section>${section('일자별 일정',`${trip.days.length}일 일정`)}${d?`<div class="daytabs" aria-label="여행 날짜">${trip.days.map((v,i)=>`<button data-day="${i}" aria-pressed="${i===day}">${i+1}일차<small>${dateLabel(v.date)}</small></button>`).join('')}</div>${dayPanel(d)}`:empty()}${budget()}${section('여행 준비','내 기기에 자동 저장')}<div class="card" id="checks"></div>${references()}`}
 function budget(){const rows=trip.budget||[];if(!rows.length)return '';const won=v=>new Intl.NumberFormat('ko-KR').format(v)+'원';return section('예산','기존 여행 기록')+`<div class="card budget">${rows.map(v=>`<div class="budgetrow"><span>${esc(v.label)}</span><strong>${won(v.amount)}</strong></div>`).join('')}<div class="budgetrow total"><span>총액</span><strong>${won(rows.reduce((a,v)=>a+v.amount,0))}</strong></div>${trip.budgetNote?`<p class="desc">${esc(trip.budgetNote)}</p>`:''}</div>`}
 function references(){const rows=trip.references||[];if(!rows.length)return '';return section('참고 링크')+`<div class="card">${rows.map(v=>{const u=safeUrl(v.url);return u?`<a class="reference" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span>${esc(v.label)}</span>${icon('external')}</a>`:''}).join('')}</div>`}
 
@@ -106,6 +108,7 @@ function render(){
   if(!$('#nav').children.length) $('#nav').innerHTML=tabs.map(([key,label,ic])=>`<button data-tab="${key}">${icon(ic)}<span>${label}</span></button>`).join('');
   $('#nav').querySelectorAll('[data-tab]').forEach(b=>{if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('#main').innerHTML=(tab==='home'?home():tab==='flights'?flights():tab==='hotels'?hotels():spots(tab))+'<p class="footnote">Designed by byeonsunghyun</p>';checks();
+  window.TripExtras?.mountDetail(trip);
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tab]');
